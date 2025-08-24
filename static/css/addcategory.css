@@ -1,0 +1,161 @@
+/* addcategory.css - Responsive */
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background-color: #f4f6f8;
+  margin: 0;
+  padding: 0;
+}
+
+.form-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 60vh;
+}
+
+.card {
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+}
+
+h2 {
+  text-align: center;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  font-weight: 500;
+  color: #444;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.form-control:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.2);
+}
+
+.text-danger {
+  font-size: 14px;
+  margin-top: 5px;
+  color: #dc3545;
+}
+
+.form-submit {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: none;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+  min-width: 150px;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+
+/* Tablet styles */
+@media screen and (max-width: 1024px) {
+  .card {
+    max-width: 600px;
+    padding: 25px;
+  }
+}
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .card {
+    margin: 0 15px;
+    padding: 20px;
+    max-width: none;
+  }
+  
+  h2 {
+    font-size: 1.5em;
+    margin-bottom: 25px;
+  }
+  
+  .form-control {
+    padding: 14px;
+    font-size: 16px; /* Prevents iOS zoom */
+  }
+  
+  .btn {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 16px;
+  }
+}
+
+/* Small mobile styles */
+@media screen and (max-width: 480px) {
+  .card {
+    margin: 0 10px;
+    padding: 15px;
+  }
+  
+  h2 {
+    font-size: 1.3em;
+    margin-bottom: 20px;
+  }
+  
+  .form-group {
+    margin-bottom: 18px;
+  }
+  
+  .form-label {
+    font-size: 14px;
+  }
+  
+  .form-control {
+    padding: 12px;
+  }
+  
+  .form-submit {
+    margin-top: 25px;
+  }
+}

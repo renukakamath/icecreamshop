@@ -1,0 +1,48 @@
+{% load static %}
+{% include 'shopheader.html' %}
+
+<div class="main">
+  <h1>Dashboard Overview</h1>
+  <div class="cards">
+    <div class="card">
+      <h3>Total Products</h3>
+      <p>{{ total_products }}</p>
+    </div>
+    <div class="card">
+      <h3>Total Orders</h3>
+      <p>{{ total_orders }}</p>
+    </div>
+    <div class="card">
+      <h3>Total Revenue</h3>
+      <p>₹{{ total_revenue }}</p>
+    </div>
+    <div class="card">
+      <h3>Customers</h3>
+      <p>{{ total_customers }}</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <h2>Monthly Sales Overview</h2>
+
+    <form method="get" action="" class="chart-form">
+      <div class="form-group">
+        <label for="month">Select Month:</label>
+        <input type="month" name="month" id="month" value="{{ selected_month }}">
+        <button type="submit">Search</button>
+      </div>
+    </form>
+
+    {% if monthly_total != None %}
+      <p class="sales-result"><strong>Sales for {{ selected_month }}:</strong> ₹{{ monthly_total }}</p>
+    {% endif %}
+
+    {% if chart_url %}
+      <div class="chart-container">
+        <img src="{{ chart_url }}" alt="Monthly Sales Pie Chart">
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'css/shophome.css' %}">

@@ -1,0 +1,31 @@
+{% include 'public_header.html' %}
+{% load static %}
+
+<link href="{% static 'css/productdetail.css' %}" rel="stylesheet">
+
+<div class="container">
+  <div class="left">
+    {% if productdetails.image %}
+      <img src="{{ productdetails.image.url }}" alt="{{ productdetails.name }}">
+    {% endif %}
+  </div>
+
+  <div class="right">
+    <div class="product-name">{{ productdetails.name }}</div>
+
+    <div class="description">{{ productdetails.description }}</div>
+
+    <div class="price">₹{{ productdetails.price }}</div>
+
+    <div><span class="info-label">Category:</span> {{ productdetails.category.name }}</div>
+    <div><span class="info-label">Available Quantity:</span> {{ productdetails.quantity }}</div>
+    <div><span class="info-label">Added On:</span> {{ productdetails.created_at|date:"M d, Y" }}</div>
+
+    <div class="actions">
+      <a href="{% url 'add_to_cart' productdetails.id %}?qty=1" class="cart-btn">Add to Cart</a>
+      <!-- <button class="buy-btn">Buy Now</button> -->
+    </div>
+
+    <a href="{% url 'home' %}" class="back-link">← Back to Products</a>
+  </div>
+</div>

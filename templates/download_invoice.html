@@ -1,0 +1,323 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice - Order #{{ order.id }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .invoice-container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        header.invoice-header {
+            background: #ffc0cb;
+            color: #333;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .invoice-title {
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .invoice-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        main.invoice-body {
+            padding: 30px 20px;
+        }
+
+        .invoice-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            color: #d63384;
+            border-bottom: 2px solid #ffc0cb;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            min-width: 100px;
+        }
+
+        .print-btn {
+            background: #ffc0cb;
+            color: #333;
+            border: 2px solid #d63384;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: #f8d7da;
+            transform: translateY(-2px);
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .order-table th, .order-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-table th {
+            background: #f8d7da;
+            font-weight: bold;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #eee;
+        }
+
+        .product-details h4 {
+            margin-bottom: 5px;
+        }
+
+        .product-variant {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .total-section {
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .total-final {
+            border-top: 2px solid #ffc0cb;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #d63384;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pickup {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        footer.invoice-footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+
+        @media print {
+            .print-btn {
+                display: none;
+            }
+            body {
+                background: white;
+                padding: 0;
+            }
+            .invoice-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .product-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .order-table {
+                font-size: 0.85rem;
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .order-table th,
+            .order-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <header class="invoice-header">
+            <div class="invoice-title">INVOICE</div>
+            <div class="invoice-subtitle">Order #{{ order.id }}</div>
+        </header>
+
+        <main class="invoice-body">
+            <button class="print-btn" onclick="window.print()">🖨️ Print Invoice</button>
+
+            <section class="invoice-info">
+                <div class="info-section">
+                    <h3>Order Information</h3>
+                    <div class="info-item"><span class="info-label">Order ID:</span> #{{ order.id }}</div>
+                    <div class="info-item"><span class="info-label">Date:</span> {{ order.date|date:"M d, Y g:i A" }}</div>
+                    <div class="info-item">
+                        <span class="info-label">Status:</span>
+                        <span class="status-badge status-{{ order.status|lower }}">{{ order.status|capfirst }}</span>
+                    </div>
+                    <div class="info-item"><span class="info-label">Items:</span> {{ order_details.count }}</div>
+                    {% if order.payment_method %}
+                    <div class="info-item"><span class="info-label">Payment:</span> {{ order.payment_method|capfirst }}</div>
+                    {% endif %}
+                    {% if order.delivery_address %}
+                    <div class="info-item"><span class="info-label">Address:</span> {{ order.delivery_address }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="info-section">
+                    <h3>Customer Details</h3>
+                    <div class="info-item"><span class="info-label">Name:</span> {{ user.username }}</div>
+                    <div class="info-item"><span class="info-label">Email:</span> {{ user.email }}</div>
+                    <div class="info-item"><span class="info-label">Username:</span> {{ user.username }}</div>
+                    {% if user.phone %}
+                    <div class="info-item"><span class="info-label">Phone:</span> {{ user.phone }}</div>
+                    {% endif %}
+                    {% if order.billing_address %}
+                    <div class="info-item"><span class="info-label">Billing:</span> {{ order.billing_address }}</div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                        <th>Order Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_details %}
+                    <tr>
+                        <td>
+                            <div class="product-info">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-image" />
+                                {% else %}
+                                    <img src="{% static 'default-image.jpg' %}" alt="No image" class="product-image" />
+                                {% endif %}
+                                <div class="product-details">
+                                    <h4>{{ item.product.name }}</h4>
+                                    {% if item.product.variant %}
+                                        <div class="product-variant">{{ item.product.variant }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.qty }}</td>
+                        <td>₹{{ item.product.price|floatformat:2 }}</td>
+                        <td>₹{{ item.amount|floatformat:2 }}</td>
+                        <td>{{ item.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="total-section">
+                <div class="total-row"><span>Subtotal:</span><span>₹{{ order.total|floatformat:2 }}</span></div>
+                <div class="total-row"><span>Tax (0%):</span><span>₹0.00</span></div>
+                <div class="total-row"><span>Shipping:</span><span>₹0.00</span></div>
+                <div class="total-row total-final"><span>Total Amount:</span><span>₹{{ order.total|floatformat:2 }}</span></div>
+            </div>
+        </main>
+
+        <footer class="invoice-footer">
+            <p>Thank you for your business!</p>
+            <p>Generated on {{ "now"|date:"M d, Y H:i" }}</p>
+        </footer>
+    </div>
+</body>
+</html>

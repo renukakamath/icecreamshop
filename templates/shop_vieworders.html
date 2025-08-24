@@ -1,0 +1,124 @@
+{% load static %}
+{% include 'shopheader.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paid Orders</title>
+  <link rel="stylesheet" href="{% static 'css/shop_vieworders.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="main">
+    <h2 class="page-title">My Paid Orders</h2>
+
+    <!-- Status Filter Form -->
+    <form method="get" action="" class="status-filter-form">
+      <div class="status-filters">
+        {% for status in status_list %}
+          <label class="status-option">
+            <input type="radio" name="status" value="{{ status }}" {% if request.GET.status == status %}checked{% endif %}>
+            <span class="status-text">{{ status|capfirst }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </form>
+
+    <div class="orders-container">
+      {% if orders %}
+        {% for order in orders %}
+          <div class="order-card">
+            <div class="order-header">
+              <h3 class="order-id">Order #{{ order.id }}</h3>
+              <span class="status status-{{ order.status }}">{{ order.status|capfirst }}</span>
+            </div>
+
+            <div class="order-info">
+              <div class="info-row">
+                <span class="info-label">Customer:</span>
+                <span class="info-value">{{ order.user.username }} ({{ order.user.email }})</span>
+              </div>
+              {% if order.user.customer_profile %}
+                <div class="info-row">
+                  <span class="info-label">Address:</span>
+                  <span class="info-value">{{ order.user.customer_profile.address }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Phone:</span>
+                  <span class="info-value">{{ order.user.customer_profile.phone }}</span>
+                </div>
+              {% else %}
+                <div class="info-row">
+                  <span class="info-value no-profile">No customer profile available</span>
+                </div>
+              {% endif %}
+              <div class="info-row">
+                <span class="info-label">Total:</span>
+                <span class="info-value total-amount">₹{{ order.total }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Date:</span>
+                <span class="info-value">{{ order.date|date:"Y-m-d H:i" }}</span>
+              </div>
+            </div>
+
+            {% if order.status in status_list %}
+              <div class="order-actions">
+                {% if order.status == 'paid' or order.status == 'cash on delivery' %}
+                  <a href="{% url 'pickup' order.id %}" class="btn btn-primary">Mark as Pickup</a>
+                {% elif order.status == 'pickup' %}
+                  <a href="{% url 'delivered' order.id %}" class="btn btn-success">Mark as Delivered</a>
+                {% elif order.status == 'processing' %}
+                  <a href="{% url 'paid' order.id %}" class="btn btn-success">Paid</a>
+                  <a href="{% url 'fake' order.id %}" class="btn btn-danger">Order is Fake</a>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="items-section">
+              <h4 class="items-title">Items</h4>
+              <div class="items-container">
+                {% for item in order.details.all %}
+                  <div class="item-card">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-img">
+                    <div class="item-details">
+                      <div class="item-name">{{ item.product.name }}</div>
+                      <div class="item-info">
+                        <span class="item-qty">Qty: {{ item.qty }}</span>
+                        <span class="item-amount">₹{{ item.amount }}</span>
+                      </div>
+                      <div class="item-date">{{ item.date|date:"Y-m-d H:i" }}</div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="no-orders">
+          <p>No orders found for selected status.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    // Auto-submit form when a radio button is clicked
+    document.addEventListener('DOMContentLoaded', function () {
+      const radios = document.querySelectorAll('input[name="status"]');
+      radios.forEach(radio => {
+        radio.addEventListener('change', function () {
+          this.form.submit();
+        });
+      });
+    });
+  </script>
+
+
+
+</body>
+</html>

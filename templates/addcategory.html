@@ -1,0 +1,48 @@
+
+{% load static %}
+{% include 'shopheader.html'%}
+{% load widget_tweaks %}
+
+<link rel="stylesheet" href="{% static 'css/addcategory.css' %}">
+
+<div class="main">
+  <h2 class="text-center mb-4">Add New Category</h2>
+  <div class="form-container">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label for="id_name" class="form-label">Category Name</label>
+            {{ form.name|add_class:"form-control" }}
+            {% if form.name.errors %}
+              <div class="text-danger">{{ form.name.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="id_description" class="form-label">Description</label>
+            {{ form.description|add_class:"form-control" }}
+            {% if form.description.errors %}
+              <div class="text-danger">{{ form.description.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="id_image" class="form-label">Category Image</label>
+            {{ form.cimage|add_class:"form-control" }}
+            {% if form.cimage.errors %}
+              <div class="text-danger">{{ form.cimage.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-submit">
+            <button type="submit" class="btn btn-primary">Add Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

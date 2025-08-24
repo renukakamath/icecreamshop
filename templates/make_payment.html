@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Secure Payment - Flipkart Style</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="{% static 'css/payment.css' %}" rel="stylesheet">
+</head>
+<body>
+  <div class="payment-container">
+    <div class="payment-header">
+      <h1><i class="fas fa-lock"></i> Secure Payment</h1>
+      <div class="timer">
+        <i class="fas fa-clock"></i> Complete payment in: <span id="timer">09:39</span>
+      </div>
+    </div>
+
+    <div class="payment-content">
+      <div class="payment-options">
+        <form method="post" enctype="multipart/form-data" id="payment-form">
+          {% csrf_token %}
+
+          <!-- UPI Payment -->
+          <div class="payment-method active" id="upi-method">
+            <div class="payment-method-header" onclick="selectPaymentMethod('upi')">
+              <input type="radio" name="payment_method" value="upi" checked>
+              <div class="payment-method-icon upi-icon">
+                <i class="fab fa-google-pay"></i>
+              </div>
+              <div class="payment-method-info">
+                <h3>UPI</h3>
+                <p class="upi-offer">Pay by any UPI app - Up to ₹12 instant saving on UPI</p>
+              </div>
+            </div>
+            <div class="payment-method-details">
+              <div class="upi-option">
+                <input type="radio" name="upi_option" value="upi_id" checked>
+                <span>Your UPI ID</span>
+              </div>
+              <div class="upi-input-group">
+                <div id="upi-qr-section" style="margin-top: 10px;">
+                  <div id="upi-qr-image"></div>
+                  <p style="font-size: 14px; color: #666;">Scan this QR with any UPI app to pay {{total}}</p>
+                  <p id="timer" style="font-size: 16px; color: #333;"></p>
+                </div>
+              </div>
+              <p style="margin-bottom: 10px; font-size: 14px; color: #666;">After payment, please click "Confirm Order"</p>
+            </div>
+          </div>
+
+          <!-- Cash on Delivery -->
+          <div class="payment-method" id="cod-method">
+            <div class="payment-method-header" onclick="selectPaymentMethod('cod')">
+              <input type="radio" name="payment_method" value="cod">
+              <div class="payment-method-icon cod-icon">
+                <i class="fas fa-money-bill-wave"></i>
+              </div>
+              <div class="payment-method-info">
+                <h3>Cash on Delivery</h3>
+                <p>Pay when you receive your order</p>
+              </div>
+            </div>
+            <div class="payment-method-details">
+              <div class="cod-warning">
+                <i class="fas fa-info-circle"></i>
+                <span>A ₹9 non-refundable fee is charged to help cover handling costs.</span>
+              </div>
+              <div class="captcha-section">
+                <div class="captcha-image" id="captcha-text">4J5D</div>
+                <button type="button" class="refresh-captcha" onclick="refreshCaptcha()">
+                  <i class="fas fa-sync-alt"></i>
+                </button>
+                <input type="text" placeholder="Enter the characters" name="captcha_input" id="captcha_input">
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" name="total_amount" value="{{ total }}">
+        </form>
+      </div>
+
+      <div class="payment-summary">
+        <div class="summary-section">
+          <h3>PRICE DETAILS</h3>
+          <div class="price-row">
+            <span>Price ({{ cart_items|length }} items)</span>
+            <span>₹{{ total }}</span>
+          </div>
+          <div class="price-row green">
+            <span>Discount</span>
+            <span>− ₹0</span>
+          </div>
+          <div class="price-row">
+            <span>Platform Fee</span>
+            <span>₹0</span>
+          </div>
+          <div class="price-row" id="handling-fee" style="display: none;">
+            <span>Payment Handling Fee</span>
+            <span>₹9</span>
+          </div>
+          <div class="price-row total">
+            <span>Amount Payable</span>
+            <span id="total-amount">₹{{ total }}</span>
+          </div>
+        </div>
+
+        <div class="offers-section">
+          <div class="offer-item">
+            <i class="fas fa-tag"></i>
+            <span>Extra 5% off upto ₹50 on All UPI transactions</span>
+          </div>
+          <div class="offer-item">
+            <i class="fas fa-wallet"></i>
+            <span>Up To ₹30 Instant Cashback on BHIM Payments App</span>
+          </div>
+          <div class="offer-item">
+            <i class="fas fa-credit-card"></i>
+            <span>5% cashback on Flipkart Axis Bank Credit Card</span>
+          </div>
+        </div>
+
+        <button type="submit" class="payment-btn" id="payment-btn" form="payment-form">
+          CONFIRM ORDER ₹{{ total }}
+        </button>
+
+        <div class="security-info">
+          <i class="fas fa-shield-alt"></i>
+          Safe and Secure Payments. Easy returns. 100% Authentic products.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timer = 579;
+    function updateTimer() {
+      const minutes = Math.floor(timer / 60);
+      const seconds = timer % 60;
+      document.getElementById('timer').textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      if (timer > 0) {
+        timer--;
+        setTimeout(updateTimer, 1000);
+      }
+    }
+    updateTimer();
+
+    function refreshCaptcha() {
+      const captchas = ['4J5D', '8K2M', 'N7P9', 'R5T3', 'X9Y1'];
+      const newText = captchas[Math.floor(Math.random() * captchas.length)];
+      document.getElementById('captcha-text').textContent = newText;
+    }
+
+    function formatCardNumber(input) {
+      let value = input.value.replace(/\s/g, '');
+      let formattedValue = value.replace(/(.{4})/g, '$1 ').trim();
+      input.value = formattedValue;
+    }
+
+    function selectPaymentMethod(method) {
+      document.querySelectorAll('.payment-method').forEach(pm => pm.classList.remove('active'));
+      document.getElementById(method + '-method').classList.add('active');
+
+      const handlingFee = document.getElementById('handling-fee');
+      const paymentBtn = document.getElementById('payment-btn');
+      if (method === 'cod') {
+        handlingFee.style.display = 'flex';
+        paymentBtn.textContent = 'CONFIRM ORDER';
+      } else {
+        handlingFee.style.display = 'none';
+        paymentBtn.textContent = `CONFIRM ORDER ₹{{ total }}`;
+      }
+
+      document.querySelectorAll('#upi-id, #card-number, #expiry-month, #cvv, #captcha_input').forEach(input => {
+        if (input) input.required = false;
+      });
+
+      if (method === 'upi') {
+        const upiInput = document.getElementById('upi-id');
+        if (upiInput) upiInput.required = true;
+      } else if (method === 'cod') {
+        const captchaInput = document.getElementById('captcha_input');
+        if (captchaInput) captchaInput.required = true;
+      }
+    }
+
+    window.onload = () => {
+      selectPaymentMethod('upi');
+    };
+  </script>
+
+  <script>
+    const upiId = "renukakamath2@oksbi";
+    const name = "Renuka Kamath";
+    const amount = "{{total}}";
+    const upiUri = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR`;
+
+    new QRCode(document.getElementById("upi-qr-image"), {
+      text: upiUri,
+      width: 200,
+      height: 200,
+    });
+  </script>
+</body>
+</html>

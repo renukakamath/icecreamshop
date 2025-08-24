@@ -1,0 +1,193 @@
+/* shopheader.css - Responsive */
+body { 
+  margin: 0; 
+  font-family: Arial, sans-serif; 
+  background: #f4f4f4; 
+}
+
+.mobile-menu-toggle {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1001;
+  flex-direction: column;
+  cursor: pointer;
+  background: #7195b9;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.hamburger {
+  width: 25px;
+  height: 3px;
+  background-color: white;
+  margin: 3px 0;
+  transition: 0.3s;
+}
+
+.mobile-menu-toggle.active .hamburger:nth-child(1) {
+  transform: rotate(-45deg) translate(-5px, 6px);
+}
+
+.mobile-menu-toggle.active .hamburger:nth-child(2) {
+  opacity: 0;
+}
+
+.mobile-menu-toggle.active .hamburger:nth-child(3) {
+  transform: rotate(45deg) translate(-5px, -6px);
+}
+
+.sidebar { 
+  width: 220px; 
+  background: #7195b9; 
+  color: white; 
+  height: 100vh; 
+  position: fixed; 
+  padding: 1em; 
+  box-sizing: border-box;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+.sidebar h2 { 
+  margin-bottom: 1em; 
+  font-size: 1.2em;
+}
+
+.sidebar a { 
+  display: block; 
+  color: white; 
+  text-decoration: none; 
+  margin: 1em 0; 
+  padding: 0.5em;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.sidebar a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.main { 
+  margin-left: 240px; 
+  padding: 2em; 
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.cards { 
+  display: flex; 
+  gap: 2em; 
+  margin-bottom: 2em; 
+  flex-wrap: wrap;
+}
+
+.card { 
+  background: white; 
+  padding: 1em; 
+  border-radius: 8px; 
+  box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+  flex: 1; 
+  min-width: 200px;
+}
+
+.card h3 { 
+  margin: 0; 
+  font-size: 1.2em; 
+}
+
+.card p { 
+  font-size: 1.5em; 
+  margin-top: 0.5em; 
+  margin-bottom: 0;
+}
+
+.chart { 
+  background: white; 
+  padding: 2em; 
+  border-radius: 8px; 
+  box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+}
+
+/* Tablet styles */
+@media screen and (max-width: 1024px) {
+  .main {
+    margin-left: 200px;
+    padding: 1.5em;
+  }
+  
+  .sidebar {
+    width: 180px;
+  }
+  
+  .cards {
+    gap: 1.5em;
+  }
+  
+  .card {
+    min-width: 180px;
+  }
+}
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .mobile-menu-toggle {
+    display: flex;
+  }
+  
+  .sidebar {
+    transform: translateX(-100%);
+    width: 250px;
+  }
+  
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  
+  .main {
+    margin-left: 0;
+    padding: 60px 1em 1em 1em;
+  }
+  
+  .cards {
+    flex-direction: column;
+    gap: 1em;
+  }
+  
+  .card {
+    min-width: auto;
+    flex: none;
+  }
+  
+  .chart {
+    padding: 1em;
+  }
+}
+
+/* Small mobile styles */
+@media screen and (max-width: 480px) {
+  .main {
+    padding: 60px 0.5em 0.5em 0.5em;
+  }
+  
+  .sidebar {
+    width: 100%;
+  }
+  
+  .chart {
+    padding: 0.5em;
+  }
+  
+  .card {
+    padding: 0.8em;
+  }
+  
+  .card h3 {
+    font-size: 1em;
+  }
+  
+  .card p {
+    font-size: 1.3em;
+  }
+}

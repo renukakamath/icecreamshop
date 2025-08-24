@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders</title>
+    {% load static %}
+    {% include 'public_header.html' %}
+    <link rel="stylesheet" href="{% static 'css/vieworder.css' %}">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Container -->
+    <div class="container">
+        <h2 style="margin-bottom: 20px;">My Paid Orders</h2>
+
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-card">
+                    <div class="order-header" onclick="toggleOrderDetails(this)">
+                        <div class="order-info">
+                            <div class="order-id">Order #{{ order.id }}</div>
+                            <div class="order-date">Placed on {{ order.date }}</div>
+                            <div class="order-status-tag {{ order.status|lower }}">{{ order.status|capfirst }}</div>
+                        </div>
+                        <div class="order-total-section">
+                            <div class="order-total">Total: ₹{{ order.total }}</div>
+                            <div class="expand-icon">▼</div>
+                        </div>
+                    </div>
+                    <div class="order-details-section">
+                        <div class="order-summary">
+                            <div class="summary-item">
+                                <div class="summary-label">Order Status</div>
+                                <div class="summary-value">{{ order.status|capfirst }}</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Total Items</div>
+                                <div class="summary-value">{{ order.details.count }}</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Order Total</div>
+                                <div class="summary-value">₹{{ order.total }}</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Order Date</div>
+                                <div class="summary-value">{{ order.date }}</div>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="order-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Quantity</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.details.all %}
+                                        <tr>
+                                            <td>
+                                                <div class="table-product">
+                                                    {% if item.product.image %}
+                                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="table-product-image">
+                                                    {% else %}
+                                                        <img src="{% static 'default-image.jpg' %}" alt="No image" class="table-product-image">
+                                                    {% endif %}
+                                                    <div class="table-product-details">
+                                                        <div class="table-product-name">{{ item.product.name }}</div>
+                                                        <div class="table-product-variant">{{ item.product.variant }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="table-quantity">{{ item.qty }}</td>
+                                            <td class="table-amount">₹{{ item.amount }}</td>
+                                            <td class="table-date">{{ item.date }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="order-actions-section">
+                            <div class="order-actions">
+                                {% if order.status == 'delivered' %}
+                                <!-- <a href="#" class="action-btn">⭐ Rate</a> -->
+                                <a href="{% url 'download_invoice' order.id %}" class="action-btn">📄 Download Invoice</a>
+                                {% endif %}
+                            </div>
+                            {% if order.status != 'delivered' and order.status != 'cancelled' %}
+                                <form method="post" action="{% url 'cancelled' order.id %}" class="cancel-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="cancel-order-btn">Cancel Order</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-orders">
+                <div class="no-orders-icon">📦</div>
+                <div class="no-orders-text">No paid orders found.</div>
+                <div class="no-orders-subtext">Your paid orders will appear here.</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleOrderDetails(header) {
+            const detailsSection = header.nextElementSibling;
+            const expandIcon = header.querySelector('.expand-icon');
+            if (detailsSection.classList.contains('expanded')) {
+                detailsSection.classList.remove('expanded');
+                expandIcon.classList.remove('expanded');
+            } else {
+                detailsSection.classList.add('expanded');
+                expandIcon.classList.add('expanded');
+            }
+        }
+
+        function cancelOrder(orderId) {
+            if (confirm('Are you sure you want to cancel Order #' + orderId + '?')) {
+                alert('Order #' + orderId + ' has been cancelled.');
+            }
+        }
+    </script>
+</body>
+</html>

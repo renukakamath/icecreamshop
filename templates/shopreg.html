@@ -1,0 +1,179 @@
+{% load static %}
+{% include 'public_header.html' %}
+
+ <link href="{% static 'css/shopreg.css'%}" rel="stylesheet">
+<body class="pink-bg">
+    <div class="signup-container">
+        <div class="signup-form">
+            <h2>🏪 Register Your Shop with Lazza</h2>
+            <p>Sell your delicious scoops with us and reach more happy customers! 🍨📈</p>
+            
+            <div class="shop-benefits">
+                <h3>🎯 Why Partner with Lazza?</h3>
+                <ul>
+                    <li>Reach thousands of ice cream lovers</li>
+                    <li>Easy order management system</li>
+                    <li>Marketing support and promotions</li>
+                    <li>Secure payment processing</li>
+                    <li>24/7 customer support</li>
+                </ul>
+            </div>
+            
+            <div class="success-message" id="successMessage">
+                <strong>Success!</strong> Your shop registration has been submitted for review.
+            </div>
+            
+            <form method="POST" id="shopRegistrationForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" name="username" placeholder="🏪 Shop Name" required minlength="2">
+                    <div class="error-message">Please enter a valid shop name (at least 2 characters)</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="📧 Business Email Address" required>
+                    <div class="error-message">Please enter a valid email address</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="tel" name="phone" placeholder="📱 Business Phone Number" required pattern="[0-9]{10}">
+                    <div class="error-message">Please enter a valid 10-digit phone number</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="text" name="address" placeholder="📍 Shop Address" required minlength="10">
+                    <div class="error-message">Please enter a complete shop address (at least 10 characters)</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="🔒 Password" required minlength="6">
+                    <div class="error-message">Password must be at least 6 characters long</div>
+                </div>
+                
+                <div class="terms-checkbox">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">
+                        I agree to the <a href="#" target="_blank">Terms of Service</a> and 
+                        <a href="#" target="_blank">Privacy Policy</a>. I understand that my shop 
+                        will be reviewed before approval.
+                    </label>
+                </div>
+
+                <input type="submit" name="shopreg" style="background-color:  rgb(255, 113, 137); color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer;" value="🛒 Register Shop">
+                
+               
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Registering your shop...</p>
+                </div>
+
+                <div class="links">
+                    <p>👋 Already have an account? <a href="{% url 'login' %}">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('shopRegistrationForm');
+            const inputs = form.querySelectorAll('input[required]:not([type="checkbox"])');
+            const termsCheckbox = document.getElementById('terms');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Real-time validation
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+                
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('error')) {
+                        validateField(this);
+                    }
+                });
+            });
+            
+            // Terms checkbox validation
+            termsCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    this.classList.remove('error');
+                }
+            });
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+                
+                // Validate all input fields
+                inputs.forEach(input => {
+                    if (!validateField(input)) {
+                        isValid = false;
+                    }
+                });
+                
+                // Validate terms checkbox
+                if (!termsCheckbox.checked) {
+                    termsCheckbox.classList.add('error');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                // Show loading animation
+                loading.classList.add('show');
+                form.querySelector('button[type="submit"]').disabled = true;
+                
+                // Simulate success (remove this in actual implementation)
+                setTimeout(() => {
+                    loading.classList.remove('show');
+                    successMessage.classList.add('show');
+                    form.reset();
+                    form.querySelector('button[type="submit"]').disabled = false;
+                }, 2000);
+                
+                e.preventDefault(); // Remove this in actual implementation
+            });
+            
+            function validateField(field) {
+                const value = field.value.trim();
+                let isValid = true;
+                
+                // Remove previous error state
+                field.classList.remove('error');
+                
+                if (field.hasAttribute('required') && !value) {
+                    isValid = false;
+                } else if (field.type === 'email' && !isValidEmail(value)) {
+                    isValid = false;
+                } else if (field.type === 'tel' && !isValidPhone(value)) {
+                    isValid = false;
+                } else if (field.hasAttribute('minlength') && value.length < parseInt(field.getAttribute('minlength'))) {
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    field.classList.add('error');
+                }
+                
+                return isValid;
+            }
+            
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            function isValidPhone(phone) {
+                const phoneRegex = /^[0-9]{10}$/;
+                return phoneRegex.test(phone.replace(/\D/g, ''));
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+{% extends 'public_header.html' %}
+
+{% block content %}
+{% load static %}
+
+<link href="{% static 'css/index.css'%}" rel="stylesheet">
+
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-text">
+        <h2>NEW ARRIVAL</h2>
+        <h1>ITALIAN GELATO</h1>
+        <p>Experience the joy of real fruit and milk whipped into creamy bliss. 🎨</p>
+
+         {% if not user.is_authenticated%}
+        <a class="explore-btn" href="{% url 'login' %}">Explore Flavors</a>
+        {% endif%}
+    </div>
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?w=800&h=600&fit=crop" alt="Italian Gelato">
+    </div>
+</section>
+
+<!-- Product Section -->
+<section class="product-section">
+    <h2>
+        <span style="color: #ff1cb1;">Shop</span> by
+        <span style="color: #5a1c3b;">Range</span>
+    </h2>
+
+    <div class="carousel-wrapper">
+        <button class="scroll-btn scroll-left" id="left-button">&#8249;</button>
+
+        <div class="carousel" id="carousel">
+            {% for product in range_products %}
+                <div class="product-card">
+
+                       {% if not user.is_authenticated%}
+                    <a href="{% url 'login' %}">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </a>
+                    {% endif%}
+
+                    {% if user.is_authenticated%}
+                     <a href="{% url 'home' %}">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </a>
+
+                      {% endif%}
+                    <h3>{{ product.name }}</h3>
+                    <p>₹{{ product.price }}</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button class="scroll-btn scroll-right" id="right-button">&#8250;</button>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section">
+    <div class="contact-container">
+        <div class="contact-header">
+            <h2>
+                <span style="color: #ff1cb1;">Get in</span>
+                <span style="color: #5a1c3b;">Touch</span>
+            </h2>
+            <p>We'd love to hear from you! Drop us a message and we'll get back to you soon.</p>
+        </div>
+        
+        <div class="contact-content">
+            <div class="contact-info">
+                <div class="info-item">
+                    <div class="info-icon">📍</div>
+                    <div class="info-text">
+                        <h4>Visit Us</h4>
+                        <p>123 Gelato Street<br>Ice Cream Paradise<br>Sweet City, SC 12345</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">📞</div>
+                    <div class="info-text">
+                        <h4>Call Us</h4>
+                        <p>+91 98765 43210<br>Mon-Sun: 9AM-10PM</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">✉️</div>
+                    <div class="info-text">
+                        <h4>Email Us</h4>
+                        <p>hello@lazzaicecream.com<br>support@lazzaicecream.com</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-form-wrapper">
+                <form class="contact-form" method="POST" action="{% url 'submit_contact' %}" id="contactForm">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <input type="text" name="name" id="name" placeholder="Your Name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="email" name="email" id="email" placeholder="Your Email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="tel" name="phone" id="phone" placeholder="Your Phone Number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <select name="subject" id="subject" required>
+                            <option value="">Select Subject</option>
+                            <option value="General Inquiry">General Inquiry</option>
+                            <option value="Product Question">Product Question</option>
+                            <option value="Order Support">Order Support</option>
+                            <option value="Feedback">Feedback</option>
+                            <option value="Partnership">Partnership</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <textarea name="message" id="message" rows="5" placeholder="Your Message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <span class="btn-text">Send Message</span>
+                        <span class="btn-loading" style="display: none;">Sending...</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2024 Lazza Ice Cream. All rights reserved.</p>
+    <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact Us</a>
+    </div>
+</footer>
+
+<!-- Success/Error Messages -->
+{% if messages %}
+<div id="messageContainer">
+    {% for message in messages %}
+        <div class="message-popup {{ message.tags }}" id="messagePopup">
+            <div class="message-content">
+                <span class="message-text">{{ message }}</span>
+                <button class="message-close" onclick="closeMessage()">&times;</button>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- JavaScript -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const carousel = document.getElementById("carousel");
+        const leftBtn = document.getElementById("left-button");
+        const rightBtn = document.getElementById("right-button");
+
+        if (leftBtn && rightBtn && carousel) {
+            leftBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                const scrollAmount = window.innerWidth <= 768 ? 200 : 300;
+                carousel.scrollBy({
+                    left: -scrollAmount,
+                    behavior: 'smooth'
+                });
+            });
+
+            rightBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                const scrollAmount = window.innerWidth <= 768 ? 200 : 300;
+                carousel.scrollBy({
+                    left: scrollAmount,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // Contact form handling
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                const submitBtn = this.querySelector('.submit-btn');
+                const btnText = submitBtn.querySelector('.btn-text');
+                const btnLoading = submitBtn.querySelector('.btn-loading');
+                
+                btnText.style.display = 'none';
+                btnLoading.style.display = 'inline';
+                submitBtn.disabled = true;
+            });
+        }
+
+        // Auto-hide messages after 5 seconds
+        const messagePopup = document.getElementById('messagePopup');
+        if (messagePopup) {
+            setTimeout(() => {
+                messagePopup.style.opacity = '0';
+                setTimeout(() => {
+                    messagePopup.remove();
+                }, 300);
+            }, 5000);
+        }
+    });
+
+    function closeMessage() {
+        const messagePopup = document.getElementById('messagePopup');
+        if (messagePopup) {
+            messagePopup.style.opacity = '0';
+            setTimeout(() => {
+                messagePopup.remove();
+            }, 300);
+        }
+    }
+</script>
+
+{% endblock %}

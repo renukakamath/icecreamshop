@@ -1,0 +1,84 @@
+{% load static %}
+
+ {% include 'public_header.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart</title>
+  <link href="{% static 'css/cartview.css' %}" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .disabled {
+      pointer-events: none;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+ 
+
+  <div class="cart-wrapper">
+    <div class="cart-left">
+      {% if cart_items %}
+        {% for item in cart_items %}
+          <div class="cart-item">
+            <img src="{{ item.product.image.url }}" class="product-image">
+            <div class="item-details">
+              <h3>{{ item.product.name }}</h3>
+              <p>Seller: {{ item.product.seller }}</p>
+              <div class="qty-controls">
+                <a href="{% url 'decrease_qty' item.id %}"><i class="fas fa-minus"></i></a>
+                <span>{{ item.qty }}</span>
+                {% if item.qty < item.product.quantity %}
+                  <a href="{% url 'increase_qty' item.id %}"><i class="fas fa-plus"></i></a>
+                {% else %}
+                  <a class="disabled"><i class="fas fa-plus"></i></a>
+                {% endif %}
+              </div>
+              <p class="price">₹{{ item.amount }}</p>
+              <div class="actions">
+                <a href="{% url 'remove_from_cart' item.id %}">Remove</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-cart">Your cart is empty.</p>
+      {% endif %}
+    </div>
+
+    {% if cart_items and order.id %}
+      <div class="cart-right">
+        <div class="price-box">
+          <h3>PRICE DETAILS</h3>
+          <div class="price-line">
+            <span>Price ({{ cart_items|length }} items)</span>
+            <span>₹{{ order.total }}</span>
+          </div>
+          <div class="price-line green">
+            <span>Discount</span>
+            <span>− ₹0</span>
+          </div>
+          <div class="price-line">
+            <span>Platform Fee</span>
+            <span>₹0</span>
+          </div>
+          <hr>
+          <div class="price-line bold">
+            <span>Total Amount</span>
+            <span>₹{{ order.total }}</span>
+          </div>
+        </div>
+        <a href="{% url 'make_payment' order.id %}" class="place-order">PLACE ORDER</a>
+        <p class="secure-text">
+          <i class="fas fa-shield-alt"></i>
+          Safe and Secure Payments. Easy returns. 100% Authentic products.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

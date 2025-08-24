@@ -1,0 +1,197 @@
+{% load static %}
+
+{% include 'public_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Home</title>
+  <link rel="stylesheet" href="{% static 'css/userhome.css' %}" />
+  
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">Shop Now !!</div>
+      <div class="search-container">
+        <form method="GET" action="{% url 'home' %}" class="search-form">
+          <input type="text" name="search" class="search-box" placeholder="Search for Products, Brands and More" value="{{ request.GET.search }}">
+          <button type="submit" class="search-btn">🔍</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Categories Section with Carousel -->
+    <div class="categories-section">
+      <h2 class="section-title">Shop by Category</h2>
+      {% if categories %}
+        <div class="carousel-wrapper">
+          <button class="scroll-btn scroll-left" id="left-button">&#8249;</button>
+          <div class="carousel" id="carousel">
+            {% for category in categories %}
+              <div class="category-card">
+                {% if category.cimage %}
+                  <div class="category-image-container">
+                    <img src="{{ category.cimage.url }}" alt="{{ category.name }}" class="category-image" />
+                  </div>
+                {% else %}
+                  <div class="category-image-container">
+                    <div class="category-image-placeholder">📦</div>
+                  </div>
+                {% endif %}
+                <div class="category-name">{{ category.name }}</div>
+                <a href="?category={{ category.id }}" class="category-link"></a>
+              </div>
+            {% empty %}
+              <div class="no-categories">
+                <p>No categories available.</p>
+              </div>
+            {% endfor %}
+          </div>
+          <button class="scroll-btn scroll-right" id="right-button">&#8250;</button>
+        </div>
+      {% else %}
+        <div class="no-categories">
+          <p>No categories available at the moment.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Products Section -->
+    <div class="products-section">
+      <h2 class="products-title">Available Products</h2>
+
+      <!-- Product Grid -->
+      <div class="product-grid">
+        {% for pro in userproduct %}
+          <div class="product-card">
+            {% if pro.image %}
+              <img src="{{ pro.image.url }}" alt="{{ pro.name }}" class="product-image" />
+            {% else %}
+              <div class="product-image-placeholder">📦</div>
+            {% endif %}
+
+            <div class="product-info">
+              <h3 class="product-name">{{ pro.name }}</h3>
+              <div class="product-category">{{ pro.category.name }}</div>
+
+              {% if pro.quantity > 0 %}
+                <div class="stock-status in-stock">✅ In Stock ({{ pro.quantity }} available)</div>
+              {% else %}
+                <div class="stock-status out-of-stock">❌ Out of Stock</div>
+              {% endif %}
+
+              <p class="product-price">₹{{ pro.price }}</p>
+
+              {% if pro.quantity > 0 %}
+                <div class="product-buttons">
+                  <a href="{% url 'product_details' pro.id %}" class="btn btn-details">Details</a>
+                  <a href="{% url 'add_to_cart' pro.id %}?qty=1" class="btn btn-cart">Add to Cart</a>
+                </div>
+              {% else %}
+                <button class="btn btn-danger">Out of Stock</button>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <div class="no-products">
+            <h3>No products available</h3>
+            <p>Try adjusting your search or filter criteria.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Category carousel functionality
+      const carousel = document.getElementById("carousel");
+      const leftBtn = document.getElementById("left-button");
+      const rightBtn = document.getElementById("right-button");
+
+      if (leftBtn && rightBtn && carousel) {
+        // Function to update button visibility
+        function updateButtonVisibility() {
+          const isAtStart = carousel.scrollLeft <= 0;
+          const isAtEnd = carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 1;
+          
+          leftBtn.style.opacity = isAtStart ? '0.3' : '1';
+          rightBtn.style.opacity = isAtEnd ? '0.3' : '1';
+          leftBtn.style.pointerEvents = isAtStart ? 'none' : 'auto';
+          rightBtn.style.pointerEvents = isAtEnd ? 'none' : 'auto';
+        }
+
+        leftBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          const scrollAmount = window.innerWidth <= 768 ? 200 : 300;
+          carousel.scrollBy({
+            left: -scrollAmount,
+            behavior: 'smooth'
+          });
+        });
+
+        rightBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          const scrollAmount = window.innerWidth <= 768 ? 200 : 300;
+          carousel.scrollBy({
+            left: scrollAmount,
+            behavior: 'smooth'
+          });
+        });
+
+        // Update button visibility on scroll
+        carousel.addEventListener('scroll', updateButtonVisibility);
+        
+        // Initial button state
+        updateButtonVisibility();
+        
+        // Update on window resize
+        window.addEventListener('resize', updateButtonVisibility);
+      }
+
+      // Category card hover effects
+      const categoryCards = document.querySelectorAll('.category-card');
+      categoryCards.forEach(card => {
+        card.addEventListener('mouseenter', function () {
+          this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+
+        card.addEventListener('mouseleave', function () {
+          this.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+
+      // Product card animations
+      const productCards = document.querySelectorAll('.product-card');
+      productCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+
+        setTimeout(() => {
+          card.style.transition = 'all 0.5s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, index * 50);
+      });
+
+      // Search form enhancement
+      const searchBox = document.querySelector('.search-box');
+      if (searchBox) {
+        searchBox.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') {
+            this.closest('form').submit();
+          }
+        });
+      }
+    });
+  </script>
+
+
+</body>
+</html>

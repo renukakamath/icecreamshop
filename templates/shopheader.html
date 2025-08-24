@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Dashboard</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/shopheader.css' %}">
+ 
+</head>
+<body>
+  <!-- Mobile menu toggle -->
+  <div class="mobile-menu-toggle">
+    <span class="hamburger"></span>
+    <span class="hamburger"></span>
+    <span class="hamburger"></span>
+  </div>
+
+  <div class="sidebar" id="sidebar">
+    <h2>Shop Admin</h2>
+    <a href="{% url 'shophome' %}">Dashboard</a>
+    <a href="{% url 'addcategory' %}">Add category</a>
+    <a href="{% url 'addproduct' %}">Add product</a>
+    <a href="{% url 'viewcategory'%}">View category</a>
+    <a href="{% url 'viewproduct'%}">View Product</a>
+    <a href="{% url 'shop_vieworders'%}">View Orders</a>
+    
+    <a href="{% url 'logout'%}">logout</a>
+
+    <button onclick="bell.pause(); bell.currentTime = 0; isPlaying = false;">🔕 Mute Bell</button>
+
+  </div>
+
+  <script>
+    // Mobile menu toggle functionality
+    const mobileToggle = document.querySelector('.mobile-menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    
+    mobileToggle.addEventListener('click', function() {
+      sidebar.classList.toggle('active');
+      mobileToggle.classList.toggle('active');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(e.target) && 
+          !mobileToggle.contains(e.target) &&
+          sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+        mobileToggle.classList.remove('active');
+      }
+    });
+  </script>
+
+  
+  <audio id="bellSound" loop>
+    <source src="{% static 'sounds/bell.mp3' %}" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+
+<script>
+let bell = document.getElementById('bellSound');
+let isPlaying = false;
+
+function checkOrders() {
+    fetch("{% url 'check_pending_orders' %}")
+        .then(response => response.json())
+        .then(data => {
+            if (data.has_pending) {
+                if (!isPlaying) {
+                    bell.play();
+                    isPlaying = true;
+                }
+            } else {
+                if (isPlaying) {
+                    bell.pause();
+                    bell.currentTime = 0;
+                    isPlaying = false;
+                }
+            }
+        })
+        .catch(error => console.error('Error checking orders:', error));
+}
+
+// Poll every 10 seconds
+setInterval(checkOrders, 10000);
+</script>

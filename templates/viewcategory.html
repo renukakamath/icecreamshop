@@ -1,0 +1,41 @@
+{% include 'shopheader.html'%}
+{% load static %}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/viewcategory.css' %}">
+
+<div class="main">
+  <h2>Category List</h2>
+
+  <div class="table-container">
+    <table class="category-table">
+      <thead>
+        <tr>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Image</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in category %}
+          <tr>
+            <td data-label="Category Name">{{ cat.name }}</td>
+            <td data-label="Description">{{ cat.description }}</td>
+            <td data-label="Image">
+              <img src="{{ cat.cimage.url }}" alt="{{ cat.name }}">
+            </td>
+            <td data-label="Actions" class="action-buttons">
+              <a href="{% url 'edit_category' cat.id %}" class="button edit-btn">Edit</a>
+              <a href="{% url 'delete_category' cat.id %}" class="button delete-btn">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="no-data">No categories found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

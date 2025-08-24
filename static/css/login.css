@@ -1,0 +1,251 @@
+  * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body.pink-bg {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #ffe4f1, #ffd1dc);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 70px);
+            padding: 40px 20px;
+        }
+        
+        .form-left {
+            flex: 1;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-left h2 {
+            color: #d81b60;
+            margin-bottom: 15px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .form-left p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        form input {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border: 2px solid #ffd6e8;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: #fff;
+        }
+        
+        form input:focus {
+            outline: none;
+            border-color: #ff4081;
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.1);
+        }
+        
+        form input::placeholder {
+            color: #999;
+        }
+        
+        form button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff4081, #e91e63);
+            color: white;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 64, 129, 0.3);
+        }
+        
+        form button:active {
+            transform: translateY(0);
+        }
+        
+        .links {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .links a {
+            color: #d81b60;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .links a:hover {
+            color: #e91e63;
+            text-decoration: underline;
+        }
+        
+        .links p {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .slider-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 40px;
+            max-width: 500px;
+        }
+        
+        .slider-section img {
+            width: 100%;
+            max-width: 400px;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        /* Tablet Styles */
+        @media (max-width: 1024px) {
+            .form-container {
+                padding: 30px 20px;
+            }
+            
+            .form-left {
+                max-width: 400px;
+                padding: 35px;
+            }
+            
+            .slider-section {
+                padding: 0 30px;
+            }
+            
+            .slider-section img {
+                max-width: 350px;
+                height: 300px;
+            }
+        }
+        
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .form-container {
+                flex-direction: column;
+                padding: 20px 15px;
+                min-height: calc(100vh - 60px);
+            }
+            
+            .form-left {
+                width: 100%;
+                max-width: 100%;
+                margin-bottom: 30px;
+                padding: 30px 25px;
+            }
+            
+            .form-left h2 {
+                font-size: 24px;
+                text-align: center;
+            }
+            
+            .form-left p {
+                font-size: 14px;
+                text-align: center;
+            }
+            
+            .slider-section {
+                width: 100%;
+                padding: 0;
+            }
+            
+            .slider-section img {
+                max-width: 100%;
+                height: 250px;
+            }
+            
+            form input {
+                padding: 12px 18px;
+                font-size: 14px;
+                margin-bottom: 18px;
+            }
+            
+            form button {
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+        
+        /* Small Mobile Styles */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 15px 10px;
+            }
+            
+            .form-left {
+                padding: 25px 20px;
+                border-radius: 15px;
+            }
+            
+            .form-left h2 {
+                font-size: 22px;
+            }
+            
+            .form-left p {
+                font-size: 13px;
+                margin-bottom: 25px;
+            }
+            
+            .slider-section img {
+                height: 200px;
+                border-radius: 15px;
+            }
+            
+            form input {
+                padding: 12px 15px;
+                font-size: 14px;
+                border-radius: 10px;
+            }
+            
+            form button {
+                padding: 12px;
+                font-size: 14px;
+                border-radius: 10px;
+            }
+            
+            .links a, .links p {
+                font-size: 13px;
+            }
+        }
+        
+        /* Animation for image slider */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .slider-section img.fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }

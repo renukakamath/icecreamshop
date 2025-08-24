@@ -1,0 +1,106 @@
+
+
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.order-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status {
+  font-size: 14px;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: capitalize;
+}
+
+.status.paid {
+  background-color: #e6f7ff;
+  color: #007bff;
+}
+
+
+.status-dot.cash-delivery {
+    background: #73cce9;
+}
+.status-dot.fake-order {
+    background: #f44336;
+}
+
+
+.status.pickup {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status.delivered {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.order-info p {
+  margin: 6px 0;
+}
+
+.order-actions {
+  margin: 15px 0;
+}
+
+.btn {
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-weight: 500;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.btn-ship {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-deliver {
+  background-color: #28a745;
+  color: white;
+}
+
+.btn-ship:hover {
+  background-color: #0056b3;
+}
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.items-table th,
+.items-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+.item-img {
+  width: 50px;
+  height: auto;
+  border-radius: 4px;
+}
+

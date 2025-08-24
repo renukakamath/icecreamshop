@@ -1,0 +1,64 @@
+{% load static %}
+{% include 'public_header.html' %}
+
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+<body class="pink-bg">
+    <div class="form-container">
+        <div class="form-left">
+            <h2>🍦 Welcome to Lazza!</h2>
+            <p>Login to taste the sweetest deals and order your favorite ice cream flavors anytime! 🎨</p>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="👤 Username" required>
+                <input type="password" name="password" placeholder="🔒 Password" required>
+                <button type="submit" name="login">Login</button>
+                <div class="links">
+                    <!-- <a href="#">❓ Forgot Password?</a> -->
+                    <p>🚀 Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+                </div>
+            </form>
+        </div>
+        <div class="slider-section">
+            <img id="slider-image" src="{% static 'images/signup-img1.jpg' %}" alt="Ice Cream">
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            "{% static 'images/signup-img1.jpg' %}",
+            "{% static 'images/signup-img2.jpg' %}",
+            "{% static 'images/signup-img3.jpg' %}",
+            "{% static 'images/signup-img4.jpg' %}",
+            "{% static 'images/signup-img5.jpg' %}",
+            "{% static 'images/signup-img6.jpg' %}",
+            "{% static 'images/signup-img7.jpg' %}",
+            "{% static 'images/signup-img8.jpeg' %}"
+        ];
+
+        let currentIndex = 0;
+        const sliderImage = document.getElementById('slider-image');
+
+        function changeImage() {
+            if (sliderImage) {
+                sliderImage.style.opacity = 0;
+                
+                setTimeout(() => {
+                    currentIndex = (currentIndex + 1) % images.length;
+                    sliderImage.src = images[currentIndex];
+                    sliderImage.style.opacity = 1;
+                }, 300);
+            }
+        }
+
+        // Start image slider
+        setInterval(changeImage, 3000);
+        
+        // Add loading animation
+        document.addEventListener('DOMContentLoaded', function() {
+            if (sliderImage) {
+                sliderImage.classList.add('fade-in');
+            }
+        });
+    </script>
+</body>
+</html>

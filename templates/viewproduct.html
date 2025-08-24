@@ -1,0 +1,126 @@
+{% include 'shopheader.html' %}
+{% load static %}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/viewproduct.css' %}">
+
+<div class="main">
+  <h2>Product List</h2>
+
+  <div class="table-container">
+    <table class="product-table">
+      <thead>
+        <tr>
+          <th>Product Name</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Image</th>
+          <th>Quantity</th>
+          <th>Created At</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pro in product %}
+          <tr {% if pro.quantity < 5 %}class="low-stock"{% endif %}>
+            <td data-label="Product Name">{{ pro.name }}</td>
+            <td data-label="Description">{{ pro.description }}</td>
+            <td data-label="Category">{{ pro.category.name }}</td>
+            <td data-label="Price">₹{{ pro.price }}</td>
+            <td data-label="Image">
+              <img src="{{ pro.image.url }}" alt="{{ pro.name }}">
+            </td>
+            <td data-label="Quantity" {% if pro.quantity < 5 %}class="quantity-warning"{% endif %}>
+              {{ pro.quantity }}
+            </td>
+            <td data-label="Created At">{{ pro.created_at|date:"Y-m-d H:i" }}</td>
+
+        <!-- STATUS TOGGLE BUTTON -->
+        <td data-label="Status">
+          <form method="post" action="{% url 'toggle_product_status' pro.id %}">
+            {% csrf_token %}
+            <label class="switch">
+              <input type="checkbox" onchange="this.form.submit()" {% if pro.status == 'available' %}checked{% endif %}>
+              <span class="slider round"></span>
+            </label>
+          </form>
+          
+          
+        </td>
+
+
+
+            <td data-label="Actions" class="action-buttons">
+              <a href="{% url 'edit_product' pro.id %}" class="button edit-btn">Edit</a>
+              <a href="{% url 'delete_product' pro.id %}" class="button delete-btn">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="no-data">No products found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #4CAF50; /* Green */
+}
+
+input:not(:checked) + .slider {
+  background-color: #f44336; /* Red */
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+</style>

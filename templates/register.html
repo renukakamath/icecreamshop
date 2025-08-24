@@ -1,0 +1,128 @@
+{% load static %}
+{% include 'public_header.html' %}
+
+<link href="{% static 'css/registers.css'%}" rel="stylesheet">
+<body class="pink-bg">
+    <div class="signup-container">
+        <div class="signup-form">
+            <h2>🎨 Join the Lazza Lovers Club!</h2>
+            <p>Become part of our ice cream family and unlock exclusive scoops, offers & more! 🍧🍦</p>
+            <form method="POST" id="registrationForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" name="username" placeholder="👤 Full Name" required minlength="2">
+                    <div class="error-message">Please enter a valid name (at least 2 characters)</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="📧 Email Address" required>
+                    <div class="error-message">Please enter a valid email address</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="tel" name="phone" placeholder="📱 Phone Number" required pattern="[0-9]{10}">
+                    <div class="error-message">Please enter a valid 10-digit phone number</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="text" name="address" placeholder="🏡 Address" required minlength="10">
+                    <div class="error-message">Please enter a complete address (at least 10 characters)</div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="🔒 Password" required minlength="6">
+                    <div class="error-message">Password must be at least 6 characters long</div>
+                </div>
+
+                  <input type="submit"   name="register" style="background-color: rgb(255, 113, 137); color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer;" value="🍒 Create Account">
+                
+       
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Creating your account...</p>
+                </div>
+
+                <div class="links">
+                    <p>👋 Already have an account? <a href="{% url 'login' %}">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registrationForm');
+            const inputs = form.querySelectorAll('input[required]');
+            const loading = document.getElementById('loading');
+            
+            // Real-time validation
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+                
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('error')) {
+                        validateField(this);
+                    }
+                });
+            });
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+                
+                inputs.forEach(input => {
+                    if (!validateField(input)) {
+                        isValid = false;
+                    }
+                });
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                // Show loading animation
+                loading.classList.add('show');
+                form.querySelector('button[type="submit"]').disabled = true;
+            });
+            
+            function validateField(field) {
+                const value = field.value.trim();
+                let isValid = true;
+                
+                // Remove previous error state
+                field.classList.remove('error');
+                
+                if (field.hasAttribute('required') && !value) {
+                    isValid = false;
+                } else if (field.type === 'email' && !isValidEmail(value)) {
+                    isValid = false;
+                } else if (field.type === 'tel' && !isValidPhone(value)) {
+                    isValid = false;
+                } else if (field.hasAttribute('minlength') && value.length < parseInt(field.getAttribute('minlength'))) {
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    field.classList.add('error');
+                }
+                
+                return isValid;
+            }
+            
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            function isValidPhone(phone) {
+                const phoneRegex = /^[0-9]{10}$/;
+                return phoneRegex.test(phone.replace(/\D/g, ''));
+            }
+        });
+    </script>
+</body>
+</html>
